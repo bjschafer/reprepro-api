@@ -4,7 +4,7 @@ include:
       binary_directory: build
   - component: $CI_SERVER_FQDN/core/ci-components/nfpm@~latest
 
-stages: [validate, format, test, build, deploy]
+stages: [validate, format, test, build, package-build, publish]
 
 variables:
   ARCH: amd64
