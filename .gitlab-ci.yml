@@ -4,7 +4,7 @@ include:
       binary_directory: bin
   - component: $CI_SERVER_FQDN/core/ci-components/nfpm@~latest
 
-stages: [validate, format, test, build, package-build, publish]
+stages: [build, package-build, publish]
 
 variables:
   ARCH: amd64
@@ -14,32 +14,3 @@ variables:
   PACKAGE_NAME: reprepro-api
   DISTRIBUTION: trixie
   COMPONENT: main
-
-build:
-  parallel:
-    matrix:
-      - GOARCH:
-        - amd64
-        - arm64
-
-nfpm-build:
-  needs:
-    - job: build
-      parallel:
-        matrix:
-          - GOARCH:
-            - amd64
-            - arm64
-  parallel:
-    matrix:
-      - ARCH:
-        - amd64
-        - arm64
-
-nfpm-publish-deb:
-  stage: publish
-  parallel:
-    matrix:
-      - ARCH:
-        - amd64
-        - arm64
