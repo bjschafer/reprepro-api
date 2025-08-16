@@ -1,0 +1,16 @@
+[Unit]
+Description=Reprepro API
+After=network.target
+
+[Service]
+Type=simple
+User=repo
+Group=repo
+WorkingDirectory=/srv/repo
+Environment=AUTH_TOKEN=12345
+ExecStart=/usr/local/bin/reprepro-api
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target 

@@ -1,0 +1,32 @@
+include:
+  - component: $CI_SERVER_FQDN/components/go/full-pipeline@~latest
+    inputs:
+      binary_directory: build
+  - component: $CI_SERVER_FQDN/core/ci-components/nfpm@~latest
+
+stages: [validate, format, test, build, deploy]
+
+variables:
+  ARCH: amd64
+  VERSION: 0.1.0
+  RELEASE: "1"
+  NFPM_TARGET: build/reprepro-api-$VERSION-$RELEASE-$ARCH.deb
+  PACKAGE_NAME: reprepro-api
+  DISTRIBUTION: trixie
+  COMPONENT: main
+
+nfpm-build:
+  needs: [build]
+  parallel:
+    matrix:
+      - ARCH:
+        - amd64
+        - arm64
+
+nfpm-publish-deb:
+  stage: publish
+  parallel:
+    matrix:
+      - ARCH:
+        - amd64
+        - arm64

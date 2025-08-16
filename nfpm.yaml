@@ -1,0 +1,22 @@
+name: reprepro-api
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+priority: extra
+maintainer: "Braxton Schafer <braxton@cmdcentral.xyz>"
+description: |
+  A simple API for interacting with reprepro.
+vendor: "Cmdcentral"
+homepage: "https://gitlab.cmdcentral.xyz/cmdcentral/reprepro-api"
+license: "MIT"
+contents:
+  - src: bin/reprepro-api
+    dst: /usr/local/bin/reprepro-api
+  - src: deploy/reprepro-api.service
+    dst: /etc/systemd/system/reprepro-api.service
+    type: config|noreplace
+scripts:
+  postinstall: deploy/package-scripts/postinstall.sh
+  preremove: deploy/package-scripts/preremove.sh
+  postremove: deploy/package-scripts/postremove.sh
