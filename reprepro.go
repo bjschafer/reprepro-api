@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 )
 
@@ -34,4 +35,36 @@ func (r *Reprepro) IncludeDeb(ctx context.Context, dist, filePath string) (strin
 
 	err := cmd.Run()
 	return stdout.String(), stderr.String(), err
+}
+
+// ListCodenames queries reprepro for the available distribution codenames.
+func (r *Reprepro) ListCodenames(ctx context.Context) ([]string, error) {
+	cmd := exec.CommandContext(ctx, repreproBinary, "_listcodenames")
+	cmd.Env = append(os.Environ(), "REPREPRO_BASE_DIR="+r.Path)
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	r.Lock()
+	defer r.Unlock()
+
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("reprepro _listcodenames failed: %v; stderr: %s", err, stderr.String())
+	}
+
+	out := strings.TrimSpace(stdout.String())
+	if out == "" {
+		return []string{}, nil
+	}
+
+	lines := strings.Split(out, "\n")
+	results := make([]string, len(lines))
+	for i, l := range lines {
+		l = strings.TrimSpace(l)
+		if l != "" {
+			results[i] = l
+		}
+	}
+	return results, nil
 }

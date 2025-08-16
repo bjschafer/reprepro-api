@@ -1,13 +1,14 @@
 package main
 
 import (
-	"crypto/subtle"
 	"context"
+	"crypto/subtle"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
+	"sort"
 	"strings"
 	"syscall"
 	"time"
@@ -17,6 +18,7 @@ var (
 	listenAddr = getEnv("LISTEN_ADDR", ":8282")
 	repo       = Reprepro{Path: getEnv("REPREPRO_BASE_DIR", "/srv/repo")}
 	authToken  = getEnv("AUTH_TOKEN", "")
+	validDists map[string]struct{}
 )
 
 func getEnv(key, def string) string {
@@ -29,6 +31,23 @@ func getEnv(key, def string) string {
 func main() {
 	if authToken == "" {
 		log.Fatal("AUTH_TOKEN environment variable must be set for authentication")
+	}
+
+	// Discover valid distributions once at startup
+	dists, err := repo.ListCodenames(context.Background())
+	if err != nil {
+		log.Fatalf("failed to list valid distributions: %v", err)
+	}
+	validDists = make(map[string]struct{}, len(dists))
+	for _, d := range dists {
+		if d == "" {
+			continue
+		}
+		validDists[d] = struct{}{}
+		validDists[d+"-stable"] = struct{}{}
+	}
+	if len(validDists) == 0 {
+		log.Fatal("no distributions returned by 'reprepro _listcodenames'")
 	}
 
 	mux := http.NewServeMux()
@@ -114,6 +133,10 @@ func handleDebUpload(w http.ResponseWriter, req *http.Request) {
 		http.Error(w, "missing 'distribution' query parameter", http.StatusBadRequest)
 		return
 	}
+	if _, ok := validDists[dist]; !ok {
+		http.Error(w, "invalid 'distribution' value; valid distributions: "+validDistsCSV(), http.StatusBadRequest)
+		return
+	}
 
 	stdout, stderr, err := repo.IncludeDeb(req.Context(), dist, tmpFile.Name())
 	if err != nil {
@@ -121,4 +144,20 @@ func handleDebUpload(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusCreated)
+}
+
+// validDistsCSV returns a sorted, comma-separated list of valid distributions.
+func validDistsCSV() string {
+	if len(validDists) == 0 {
+		return ""
+	}
+
+	var keys []string
+	for k := range validDists {
+		if k != "" {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	return strings.Join(keys, ", ")
 }
