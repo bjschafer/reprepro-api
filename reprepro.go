@@ -22,7 +22,7 @@ func (r *Reprepro) IncludeDeb(ctx context.Context, dist, filePath string) (strin
 		return "", "", fmt.Errorf("unable to find file at %s", filePath)
 	}
 
-	cmd := exec.CommandContext(ctx, repreproBinary, "includedeb", dist, filePath)
+	cmd := exec.CommandContext(ctx, repreproBinary, "--ignore=extension", "includedeb", dist, filePath)
 	cmd.Env = append(os.Environ(), "REPREPRO_BASE_DIR="+r.Path)
 
 	var stdout, stderr bytes.Buffer

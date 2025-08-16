@@ -8,7 +8,7 @@ stages: [build, package-build, publish]
 
 variables:
   ARCH: amd64
-  VERSION: 0.1.1
+  VERSION: 0.1.2
   RELEASE: "1"
   NFPM_TARGET: bin/reprepro-api-$VERSION-$RELEASE-$ARCH.deb
   PACKAGE_NAME: reprepro-api
