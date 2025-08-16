@@ -3,12 +3,14 @@ include:
     inputs:
       binary_directory: bin
   - component: $CI_SERVER_FQDN/core/ci-components/nfpm@~latest
+    rules:
+      - if: $CI_COMMIT_TAG
 
 stages: [build, package-build, publish]
 
 variables:
   ARCH: amd64
-  VERSION: 0.1.2
+  VERSION: $CI_COMMIT_TAG
   RELEASE: "1"
   NFPM_TARGET: bin/reprepro-api-$VERSION-$RELEASE-$ARCH.deb
   PACKAGE_NAME: reprepro-api
