@@ -1,5 +1,5 @@
 include:
-  - component: $CI_SERVER_FQDN/components/go/full-pipeline@~latest
+  - component: $CI_SERVER_FQDN/components/go/build@~latest
     inputs:
       binary_directory: build
   - component: $CI_SERVER_FQDN/core/ci-components/nfpm@~latest
