@@ -115,9 +115,9 @@ func handleDebUpload(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	err = repo.IncludeDeb(req.Context(), dist, tmpFile.Name())
+	stdout, stderr, err := repo.IncludeDeb(req.Context(), dist, tmpFile.Name())
 	if err != nil {
-		http.Error(w, "failed to include deb: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "failed to include deb: "+err.Error()+"\nstdout:\n"+stdout+"\nstderr:\n"+stderr, http.StatusInternalServerError)
 		return
 	}
 	w.WriteHeader(http.StatusCreated)
