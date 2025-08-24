@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"crypto/subtle"
+	"flag"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -19,6 +21,9 @@ var (
 	repo       = Reprepro{Path: getEnv("REPREPRO_BASE_DIR", "/srv/repo")}
 	authToken  = getEnv("AUTH_TOKEN", "")
 	validDists map[string]struct{}
+	version    = "dev"
+	commit     = "none"
+	date       = "unknown"
 )
 
 func getEnv(key, def string) string {
@@ -29,6 +34,22 @@ func getEnv(key, def string) string {
 }
 
 func main() {
+	var showVersion bool
+	// Support GNU-style --version before invoking flag parsing
+	for _, a := range os.Args[1:] {
+		if a == "--version" {
+			fmt.Printf("reprepro-api %s (commit %s, built %s)\n", version, commit, date)
+			return
+		}
+	}
+	flag.BoolVar(&showVersion, "v", false, "print version and exit")
+	flag.BoolVar(&showVersion, "version", false, "print version and exit")
+	flag.Parse()
+	if showVersion {
+		fmt.Printf("reprepro-api %s (commit %s, built %s)\n", version, commit, date)
+		return
+	}
+
 	if authToken == "" {
 		log.Fatal("AUTH_TOKEN environment variable must be set for authentication")
 	}

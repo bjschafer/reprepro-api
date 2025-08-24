@@ -3,6 +3,9 @@
 export GOPRIVATE := gitlab.cmdcentral.xyz
 
 VERSION 	?= $(shell git describe --tags --always --dirty)
+COMMIT   	?= $(shell git rev-parse --short HEAD)
+DATE     	?= $(shell date -u +"%Y-%m-%dT%H:%M:%SZ")
+LDFLAGS  	?= -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 BUILD_FLAGS ?= -v
 ARCH        ?= $(shell go env GOARCH)
 GOARCH      ?= $(ARCH)
@@ -24,7 +27,7 @@ test:
 
 .PHONY: build
 build: 
-	GOARCH=$(GOARCH) GOOS=$(GOOS) go build -o bin/reprepro-api $(BUILD_FLAGS) $(SOURCES)
+	GOARCH=$(GOARCH) GOOS=$(GOOS) go build -o bin/reprepro-api $(BUILD_FLAGS) -ldflags "$(LDFLAGS)" $(SOURCES)
 
 .PHONY: clean
 clean:
