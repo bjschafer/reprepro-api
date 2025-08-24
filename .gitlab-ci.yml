@@ -1,7 +1,4 @@
 include:
-  - component: $CI_SERVER_FQDN/components/go/build@~latest
-    inputs:
-      binary_directory: bin
   - component: $CI_SERVER_FQDN/core/ci-components/nfpm@~latest
     rules:
       - if: $CI_COMMIT_TAG
@@ -16,3 +13,12 @@ variables:
   PACKAGE_NAME: reprepro-api
   DISTRIBUTION: trixie
   COMPONENT: main
+
+build:
+  stage: build
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/golang:latest
+  script:
+    - make build VERSION="${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
+  artifacts:
+    paths:
+      - bin/
